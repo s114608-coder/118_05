@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>陰府聖籤：血色祭典（慈悲改版）</title>
+    <style>
+        /* 全域恐怖血腥風格樣式 */
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: #050505;
+            color: #e0e0e0;
+            font-family: 'Noto Serif TC', 'BiauKai', serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: radial-gradient(circle, #2a0000 0%, #050505 80%);
+        }
+
+        /* 隱藏元素用 */
+        .hidden {
+            display: none !important;
+        }
+
+        /* --- 頁面 1：開始獻祭頁面 --- */
+        #intro-screen {
+            text-align: center;
+            animation: fadeIn 1.5s ease-in-out;
+        }
+
+        .temple-title {
+            font-size: 4rem;
+            color: #8b0000;
+            text-shadow: 0 0 10px #ff0000, 2px 2px 5px #000;
+            letter-spacing: 0.5rem;
+            margin-bottom: 1rem;
+            font-weight: 900;
+        }
+
+        .temple-subtitle {
+            font-size: 1.2rem;
+            color: #8a8a8a;
+            margin-bottom: 3rem;
+            letter-spacing: 0.2rem;
+        }
+
+        .sacrifice-btn {
+            background: linear-gradient(185deg, #4a0000, #8b0000);
+            color: #fff;
+            border: 2px solid #300;
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 0 15px #8b0000;
+            transition: all 0.3s;
+            border-radius: 4px;
+            text-shadow: 1px 1px 3px #000;
+        }
+
+        .sacrifice-btn:hover {
+            background: #ff0000;
+            box-shadow: 0 0 30px #ff0000;
+            color: #000;
+            font-weight: 900;
+        }
+
+        /* --- 頁面 2：抽籤主畫面 --- */
+        #game-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 1000px;
+            height: 90vh;
+            justify-content: space-between;
+            padding: 20px;
+        }
+
+        .game-header {
+            text-align: center;
+            color: #8b0000;
+            text-shadow: 0 0 8px #ff0000;
+            margin-bottom: 10px;
+        }
+
+        .hint-text {
+            color: #888;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        /* 廟宇式排版：籤筒與籤牌區 */
+        .temple-layout {
+            display: flex;
+            width: 100%;
+            justify-content: space-around;
+            align-items: center;
+            flex-grow: 1;
+            margin: 20px 0;
+        }
+
+        /* 籤筒樣式 */
+        .stick-container {
+            width: 160px;
+            height: 280px;
+            background: linear-gradient(to right, #2a0505, #5a0a0a, #2a0505);
+            border: 4px solid #1a0202;
+            border-radius: 0 0 20px 20px;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.8), inset 0 0 20px #000;
+            display: flex;
+            justify-content: center;
+        }
+
+        .stick-container::before {
+            content: "聚魂筒";
+            position: absolute;
+            top: 20px;
+            color: #111;
+            background: #8b0000;
+            padding: 10px 5px;
+            font-size: 1.1rem;
+            writing-mode: vertical-rl;
+            text-align: center;
+            border-radius: 3px;
+            box-shadow: 0 0 5px #000;
+            font-weight: 900;
+        }
+
+        /* 籤牌網格配置 (3x4) */
+        .sticks-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            max-width: 500px;
+        }
+
+        /* 單支籤樣式 */
+        .stick-card {
+            width: 80px;
+            height: 120px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* 靈籤被選取時的血光效果 */
+        .stick-card.selected .card-front {
+            border-color: #ff0000;
+            box-shadow: 0 0 20px #ff0000;
+            background: #3a0000;
+            transform: translateY(-5px);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #4a0000;
+            font-weight: 600;
+        }
+
+        /* 籤牌正面 */
+        .card-front {
+            background: #1a0505;
+            color: #8b0000;
+            font-size: 1.5rem;
+            writing-mode: vertical-rl;
+            text-shadow: 1px 1px 2px #000;
+            box-shadow: inset 0 0 10px #000;
+            transition: all 0.2s;
+        }
+
+        /* 籤牌背面 */
+        .card-back {
+            background: linear-gradient(135deg, #8b0000, #4a0000);
+            color: #fff;
+            transform: rotateY(180deg);
+            font-size: 1.8rem;
+            writing-mode: vertical-rl;
+            text-shadow: 2px 2px 4px #000;
+            border-color: #ff0000;
+            box-shadow: 0 0 15px rgba(255,0,0,0.5);
+        }
+
+        /* 翻牌動效 */
+        .stick-card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        /* 底部台詞提示 */
+        #decision-msg {
+            font-size: 2rem;
+            color: #ff0000;
+            font-weight: 900;
+            text-shadow: 0 0 10px #ff0000, 2px 2px 4px #000;
+            height: 40px;
+            margin-bottom: 10px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        #decision-msg.show {
+            opacity: 1;
+            animation: pulse 0.5s infinite alternate;
+        }
+
+        /* --- 頁面 3：籤解詳細視窗 --- */
+        #result-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .result-box {
+            background: #120202;
+            border: 3px double #8b0000;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 0 30px #5a0a0a;
+            position: relative;
+        }
+
+        .result-fortune {
+            font-size: 3rem;
+            color: #ff0000;
+            margin-bottom: 20px;
+            font-weight: 900;
+            text-shadow: 0 0 10px #ff0000;
+        }
+
+        /* 吉籤時動態套用的金色發光效果 */
+        .result-fortune.lucky {
+            color: #d4af37 !important;
+            text-shadow: 0 0 15px #ffcc00, 0 0 5px #fff !important;
+        }
+
+        .result-poem {
+            font-size: 1.5rem;
+            color: #d4af37;
+            margin-bottom: 25px;
+            line-height: 2rem;
+            letter-spacing: 0.2rem;
+            white-space: pre-line;
+        }
+
+        .result-analysis {
+            font-size: 1.1rem;
+            color: #bbb;
+            text-align: left;
+            border-top: 1px dashed #4a0000;
+            padding-top: 15px;
+            line-height: 1.6rem;
+        }
+
+        .retry-btn {
+            margin-top: 30px;
+            background: #2a0505;
+            color: #8b0000;
+            border: 1px solid #8b0000;
+            padding: 10px 25px;
+            font-family: 'Noto Serif TC', serif;
+            cursor: pointer;
+            transition: ease 0.3s;
+        }
+
+        .retry-btn:hover {
+            background: #8b0000;
+            color: #fff;
+            box-shadow: 0 0 10px #ff0000;
+        }
+
+        /* 動畫效果庫 */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 頁面 1：開始獻祭頁面 -->
+    <div id="intro-screen">
+        <h1 class="temple-title">陰府聖籤</h1>
+        <p class="temple-subtitle">── 命裡有時終須有，命裡無時莫強求 ──</p>
+        <button class="sacrifice-btn" id="start-btn">開始獻祭</button>
+    </div>
+
+    <!-- 頁面 2：抽籤主畫面 -->
+    <div id="game-screen" class="hidden">
+        <div class="game-header">
+            <h2>亡魂選籤</h2>
+            <p class="hint-text">操作說明：使用鍵盤【↑ ↓ ← →】移動，【連按兩下空白鍵】定奪宿命。</p>
+        </div>
+
+        <div class="temple-layout">
+            <!-- 左側：宮廟籤筒 -->
+            <div class="stick-container"></div>
+
+            <!-- 右側：12支暗牌靈籤 -->
+            <div class="sticks-grid" id="sticks-grid"></div>
+        </div>
+
+        <!-- 決定提示語 -->
+        <div id="decision-msg">就決定是你了</div>
+    </div>
+
+    <!-- 頁面 3：彈出式籤解詳細內容 -->
+    <div id="result-overlay" class="hidden">
+        <div class="result-box">
+            <div class="result-fortune" id="res-fortune">下下籤</div>
+            <div class="result-poem" id="res-poem">籤詩載入中...</div>
+            <div class="result-analysis" id="res-analysis">解曰載入中...</div>
+            <button class="retry-btn" id="retry-btn">再次獻祭</button>
+        </div>
+    </div>
+
+    <script>
+        // 籤解資料庫：已加入帶有暗黑恐怖風的「吉利聖籤」
+        const fortuneDatabase = [
+            {
+                fortune: "【大吉】百鬼不侵",
+                isLucky: true,
+                poem: "金光護體煞氣消\n地府點名命不搖\n福星高照妖魔退\n平步青雲步步高",
+                analysis: "【解曰】極致大吉！你身上散發著連厲鬼都懼怕的強大陽剛氣場。近期百無禁忌、諸事大吉、貴人（甚至是陰間護法）極多。就算半夜走無人荒塚，惡鬼見你也得繞道叩頭。"
+            },
+            {
+                fortune: "【上上】五鬼運財",
+                isLucky: true,
+                poem: "陰風陣陣送元寶\n富貴榮華跑不了\n冥冥之中有天意\n金銀財寶裝滿包",
+                analysis: "【解曰】財運爆棚！陰司網開一面，命定五鬼不來索命，反而破例為你搬運陽間財富。近期不論正財偏財皆有大獲。切記分點甜頭行善，免得連厲鬼都嫉妒你的運氣。"
+            },
+            {
+                fortune: "【中吉】神明撐腰",
+                isLucky: true,
+                poem: "黑白無常兩邊排\n判官執筆賜福來\n凶神惡煞皆退散\n災厄化作蓮花開",
+                analysis: "【解曰】逢凶化吉。雖然身處險境或有小人環伺，但你背後有極大的地府神威庇佑。近期若遇到難關，必能絕處逢生，甚至能反將小人一軍。"
+            },
+            {
+                fortune: "【大凶】萬劫不復",
+                isLucky: false,
+                poem: "血肉模糊骨已枯\n孤魂野鬼哭長途\n此去黃泉無回路\n回頭已是百年孤",
+                analysis: "【解曰】命懸一線。此去毫無生機，身邊惡鬼纏身。近期千萬不可於子時照鏡，亦不可答應身後莫名的呼喚。唯有閉門不出方可苟延殘喘。"
+            },
+            {
+                fortune: " =【凶】厲鬼索命",
+                isLucky: false,
+                poem: "夜半啼哭窗外影\n莫問前程路怎行\n冤魂不散油燈盡\n冤冤相報何時停",
+                analysis: "【解曰】冤親債主已至。你過去累積的業障化為索命厲鬼。近期不宜遠行，更忌水路。凡事低調，切莫與人起爭執，否則血光難免。"
+            },
+            {
+                fortune: "【下下】魂飛魄散",
+                isLucky: false,
+                poem: "七魂飄零三魄散\n閻王判官兩相看\n油鍋刀山皆走過\n永世不得入陽間",
+                analysis: "【解曰】運勢跌入谷底。氣數已盡，求神問卜亦無濟於事。當下應多行善積德，切勿貪圖不義之財，或許能留有一具全屍。"
+            }
+        ];
+
+        // 狀態變數
+        let shuffledPool = [];
+        let currentIndex = 0;
+        let lastSpaceTime = 0;
+        let isLocked = false; 
+        
+        const ROWS = 3;
+        const COLS = 4;
+        const TOTAL_STICKS = 12;
+
+        // DOM 元素
+        const introScreen = document.getElementById('intro-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const resultOverlay = document.getElementById('result-overlay');
+        const startBtn = document.getElementById('start-btn');
+        const retryBtn = document.getElementById('retry-btn');
+        const sticksGrid = document.getElementById('sticks-grid');
+        const decisionMsg = document.getElementById('decision-msg');
+        const resFortune = document.getElementById('res-fortune');
+
+        // 初始化遊戲：洗牌並生成 12 支籤
+        function initGame() {
+            sticksGrid.innerHTML = '';
+            isLocked = false;
+            currentIndex = 0;
+            decisionMsg.classList.remove('show');
+            resultOverlay.classList.add('hidden');
+            resFortune.classList.remove('lucky');
+
+            // 每次重抽籤都從庫中隨機洗牌，填滿 12 個網格位置
+            shuffledPool = [];
+            for (let i = 0; i < TOTAL_STICKS; i++) {
+                const randomFortune = fortuneDatabase[Math.floor(Math.random() * fortuneDatabase.length)];
+                shuffledPool.push(randomFortune);
+            }
+
+            // 生成 HTML
+            for (let i = 0; i < TOTAL_STICKS; i++) {
+                const card = document.createElement('div');
+                card.className = 'stick-card';
+                card.dataset.index = i;
+
+                card.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-front">第${i+1}籤</div>
+                        <div class="card-back">💀</div>
+                    </div>
+                `;
+                sticksGrid.appendChild(card);
+            }
+
+            updateSelection();
+        }
+
+        // 更新選取狀態
+        function updateSelection() {
+            const cards = document.querySelectorAll('.stick-card');
+            cards.forEach((card, idx) => {
+                if (idx === currentIndex) {
+                    card.classList.add('selected');
+                } else {
+                    card.classList.remove('selected');
+                }
+            });
+        }
+
+        // 鍵盤操控 (上下左右)
+        window.addEventListener('keydown', (e) => {
+            if (gameScreen.classList.contains('hidden') || isLocked) return;
+
+            let r = Math.floor(currentIndex / COLS);
+            let c = currentIndex % COLS;
+
+            switch(e.key) {
+                case 'ArrowUp':
+                    if (r > 0) r--;
+                    e.preventDefault();
+                    break;
+                case 'ArrowDown':
+                    if (r < ROWS - 1) r++;
+                    e.preventDefault();
+                    break;
+                case 'ArrowLeft':
+                    if (c > 0) c--;
+                    e.preventDefault();
+                    break;
+                case 'ArrowRight':
+                    if (c < COLS - 1) c++;
+                    e.preventDefault();
+                    break;
+                case ' ': // 空白鍵
+                    e.preventDefault();
+                    handleSpacebar();
+                    return;
+                default:
+                    return;
+            }
+
+            currentIndex = r * COLS + c;
+            updateSelection();
+        });
+
+        // 偵測雙擊空白鍵
+        function handleSpacebar() {
+            const now = Date.now();
+            const timeDiff = now - lastSpaceTime;
+
+            if (timeDiff < 300 && timeDiff > 0) {
+                confirmSelection();
+            }
+            lastSpaceTime = now;
+        }
+
+        // 確認選籤
+        function confirmSelection() {
+            isLocked = true;
+            decisionMsg.classList.add('show');
+
+            const cards = document.querySelectorAll('.stick-card');
+            const selectedEvtCard = cards[currentIndex];
+            const finalFortune = shuffledPool[currentIndex];
+
+            // 1秒後翻牌
+            setTimeout(() => {
+                selectedEvtCard.classList.add('flipped');
+                
+                // 1.2秒後彈出大籤解
+                setTimeout(() => {
+                    resFortune.innerText = finalFortune.fortune;
+                    
+                    // 如果抽到吉籤，套用黃金神光特效
+                    if (finalFortune.isLucky) {
+                        resFortune.classList.add('lucky');
+                    } else {
+                        resFortune.classList.remove('lucky');
+                    }
+
+                    document.getElementById('res-poem').innerHTML = finalFortune.poem.replace(/\n/g, '<br>');
+                    document.getElementById('res-analysis').innerText = finalFortune.analysis;
+                    
+                    resultOverlay.classList.remove('hidden');
+                }, 1200);
+
+            }, 1000);
+        }
+
+        startBtn.addEventListener('click', () => {
+            introScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            initGame();
+        });
+
+        retryBtn.addEventListener('click', () => {
+            initGame();
+        });
+    </script>
+</body>
+</html>
